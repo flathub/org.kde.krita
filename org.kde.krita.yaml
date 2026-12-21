@@ -180,10 +180,9 @@ modules:
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DBUILD_TESTING=OFF
     cleanup:
       - '*'
-    config-opts:
-      - -DBUILD_TESTING=OFF
     sources:
       - type: archive
         url: https://download.kde.org/stable/frameworks/6.25/extra-cmake-modules-6.25.0.tar.xz
