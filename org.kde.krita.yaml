@@ -2,7 +2,7 @@ app-id: org.kde.krita
 default-branch: beta
 desktop-file-name-suffix: ' (Beta)'
 runtime: org.freedesktop.Platform
-runtime-version: '25.08'
+runtime-version: '26.08'
 sdk: org.freedesktop.Sdk
 command: krita
 rename-icon: krita
@@ -23,6 +23,7 @@ finish-args:
   - --env=FLATPAK=1
   - --env=QML_DISABLE_DISK_CACHE=1
   - --system-talk-name=org.freedesktop.ColorManager
+  - --talk-name=com.canonical.AppMenu.Registrar
 cleanup:
   - /doc
   - /include
@@ -45,21 +46,21 @@ cleanup-commands:
 add-extensions:
   org.freedesktop.LinuxAudio.Plugins:
     directory: extensions/Plugins
-    version: '25.08'
+    version: '26.08'
     add-ld-path: lib
     merge-dirs: ladspa
     subdirectories: true
     no-autodownload: true
   org.freedesktop.LinuxAudio.Plugins.swh:
     directory: extensions/Plugins/swh
-    version: '25.08'
+    version: '26.08'
     add-ld-path: lib
     merge-dirs: ladspa
     autodelete: false
     subdirectories: true
   org.freedesktop.LinuxAudio.Plugins.TAP:
     directory: extensions/Plugins/TAP
-    version: '25.08'
+    version: '26.08'
     add-ld-path: lib
     merge-dirs: ladspa
     autodelete: false
@@ -68,6 +69,7 @@ modules:
   - name: qtbase
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DINSTALL_ARCHDATADIR=lib
       - -DQT_DISABLE_RPATH=ON
       - -DBUILD_WITH_PCH=FALSE
@@ -80,19 +82,19 @@ modules:
     sources:
       # See link for current Krita Qt fork and git tag https://invent.kde.org/packaging/krita-deps-management/-/blob/transition.now/qt6/ext_qt/CMakeLists.txt?ref_type=heads
       - type: git
-        url: https://invent.kde.org/dkazakov/qtbase.git
-        commit: 0da6f39761c964b62a56d41092b8260f75394140
+        url: https://github.com/dimula73/qtbase.git
+        commit: eef9648e9c0c97baced137d0650f0d024e0d515c
   - name: qtshadertools
     buildsystem: cmake-ninja
-    build-options:
-      cxxflags: -include cstdint # Remove when bumped to ver with GCC 15 supported
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     cleanup:
       - /bin
       - /lib/plugins/qmltooling
     sources:
       - type: git
-        url: https://invent.kde.org/qt/qt/qtshadertools.git
-        commit: 79c340e5632f3487c9fa08b9efedca4762c651ec
+        url: https://github.com/qt/qtshadertools.git
+        commit: a05bc83bcb97dc3659aeb3ee078055d72c9629a7
   - name: qtdeclarative
     buildsystem: cmake-ninja
     cleanup:
@@ -100,18 +102,20 @@ modules:
       - /lib/plugins/qmltooling
     sources:
       - type: git
-        url: https://invent.kde.org/dkazakov/qtdeclarative.git
-        commit: 3c797fa613418cf201fee47ec9d70b8577d632e6
+        url: https://github.com/dimula73/qtdeclarative.git
+        commit: 0ec1c833733e27e11cdb953aad0d1bc3fe4b674e
         disable-shallow-clone: true
         disable-submodules: true
   - name: qtimageformats
     buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     cleanup:
       - /bin
     sources:
       - type: git
-        url: https://invent.kde.org/qt/qt/qtimageformats.git
-        commit: 882622945a55ee4ca8ac87e6fdcab2b9f1ade1a4
+        url: https://github.com/qt/qtimageformats.git
+        commit: 434c41f81a825e0abcda13ff93ef30bc0e155d1d
   - name: qttools
     buildsystem: cmake-ninja
     cleanup:
@@ -132,122 +136,131 @@ modules:
       - /bin/qdbusviewer
     sources:
       - type: git
-        url: https://invent.kde.org/dkazakov/qttools.git
-        commit: 5af29328f183c686fec96a6beba6b2728136cdc2
+        url: https://github.com/dimula73/qttools.git
+        commit: fc3adc12d7eaadd54f0ab6269ed772b5408c2dde
   - name: qtsvg
     buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     cleanup:
       - /bin
     sources:
       - type: git
-        url: https://invent.kde.org/qt/qt/qtsvg.git
-        commit: a96fa8e059b4e969bc79c57a7328e297df138434
+        url: https://github.com/qt/qtsvg.git
+        commit: f5d99721911e4a1989965a087813cf1277519bc6
   - name: qttranslations
     buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     cleanup:
       - /bin
     sources:
       - type: git
-        url: https://invent.kde.org/qt/qt/qttranslations.git
-        commit: fe446af4b8ac6b4a1b4126ff811e9871c4aaed4e
+        url: https://github.com/qt/qttranslations.git
+        commit: c31e087e819749e2176e657613c2ab98bfacd4a2
   - name: qt5compat
     buildsystem: cmake-ninja
     cleanup:
       - /bin
     sources:
       - type: git
-        url: https://invent.kde.org/dkazakov/qt5compat.git
-        commit: 84c59db8288a4cff0585e8c1faa7f14ac9d68cc9
+        url: https://github.com/dimula73/qt5compat.git
+        commit: f1b8abb6c4cd402c1f54c58a60f5b11db477e61a
   - name: qtwayland
     buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     cleanup:
       - /bin
     sources:
       - type: git
-        url: https://invent.kde.org/dkazakov/qtwayland.git
-        commit: 588a97543d85cbc9531bdbb91b3967f0a08255a5
+        url: https://github.com/qt/qtwayland.git
+        commit: b4295e92018e1ad042c3715b8743c2ef8f643d79
   - name: extra-cmake-modules
     buildsystem: cmake-ninja
+    config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     cleanup:
       - '*'
     config-opts:
       - -DBUILD_TESTING=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/extra-cmake-modules-6.7.0.tar.xz
-        sha256: d81de82692d3d2bb77110332a65c8266252becc2c3f307ce814990ce5607b8dc
-      - type: patch
-        paths:
-          - patches/extra-cmake-modules/0001-android-Disable-fastline-metadata-creation.patch
-          - patches/extra-cmake-modules/0002-Android-Recursively-find-dependency-of-dependencies.patch
-          - patches/extra-cmake-modules/0003-android-Fix-specifydependencies.cmake-to-handle-Qt6-.patch
-          - patches/extra-cmake-modules/0004-windows-Revert-Use-BIN_INSTALL_DIR-data-for-DATAROOT.patch
-          - patches/extra-cmake-modules/0005-android-Find-dependencies-of-manually-specified-libr.patch
-          - patches/extra-cmake-modules/0001-Fix-QML-modules-to-be-rebuilt-all-the-time-with-Qt5.patch
+        url: https://download.kde.org/stable/frameworks/6.25/extra-cmake-modules-6.25.0.tar.xz
+        sha256: ffeb4951bf09b2b8ee17ef24a28b6de650c0db0f59ddffb9009b37cac63af348
   - name: kconfig
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
       - -DKCONFIG_USE_DBUS=OFF
     cleanup:
       - /bin
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kconfig-6.7.0.tar.xz
-        sha256: be2d5ddb63e56703bc097e5d9912b39abc513ac51654de2e0d83a1aed2c54b1b
+        url: https://download.kde.org/stable/frameworks/6.25/kconfig-6.25.0.tar.xz
+        sha256: 8c675c9d35a866fbf1b564354a589019b429cca949f7ba3ba0adb9f2fa15959c
   - name: kcodecs
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
     cleanup:
       - /bin
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kcodecs-6.7.0.tar.xz
-        sha256: 9ab494055e06bdce45568b7c47edb2aa9ecaa9dec0c0fb152367b4321921b9f2
+        url: https://download.kde.org/stable/frameworks/6.25/kcodecs-6.25.0.tar.xz
+        sha256: 5051fe783803d94444a231c79635b96f1266594942b836f59ae8460497c788c5
   - name: karchive
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
+      - -DWITH_LIBZSTD=OFF
+      - -DWITH_BZIP2=OFF
+      - -DWITH_LIBLZMA=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/karchive-6.7.0.tar.xz
-        sha256: eb4243e627f51f1224a99af5d0a6f8e309f9e5dbb7478f7a78e34e2b8541398a
+        url: https://download.kde.org/stable/frameworks/6.25/karchive-6.25.0.tar.xz
+        sha256: 123a268352ab63d548ba5e3c3e8fbf1d737025e4c5189821cf10e3328ab4de15
   - name: kwidgetsaddons
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
       - -DBUILD_PYTHON_BINDINGS=OFF
-      - -DBUILD_DESIGNERPLUGIN=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kwidgetsaddons-6.7.0.tar.xz
-        sha256: bd36342893863e6110c5f1245f8ae0b3a338275f4eaf124b15585d2fe492329a
+        url: https://download.kde.org/stable/frameworks/6.25/kwidgetsaddons-6.25.0.tar.xz
+        sha256: 8a9f9cde4427ffec37a0501d337aadae3de39736674f571ff8a13d17d1e6c938
   - name: kcompletion
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
-      - -DBUILD_DESIGNERPLUGIN=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kcompletion-6.7.0.tar.xz
-        sha256: 7ed5a96ab0d2ab17bb521ecaaf44d6ec6b7c9a3d6e09403360ba49b24d94560f
+        url: https://download.kde.org/stable/frameworks/6.25/kcompletion-6.25.0.tar.xz
+        sha256: e4138d525eb9e27a9222d655e412c0de8b4bd7b34289d1c7ca5a808e20b53238
   - name: kcoreaddons
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
       - -DBUILD_PYTHON_BINDINGS=OFF
     cleanup:
       - /bin
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kcoreaddons-6.7.0.tar.xz
-        sha256: 48511e9dab1f2e80b3c4822bb87c2e981186de3b8977d92082d34d003b1283c5
+        url: https://download.kde.org/stable/frameworks/6.25/kcoreaddons-6.25.0.tar.xz
+        sha256: e7f0825576dc44af0c7194538e48114aa240f8fd3402f27047771f009e161a7e
   - name: kguiaddons
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
       - -DWITH_WAYLAND=OFF
+      - -DBUILD_PYTHON_BINDINGS=OFF
     cleanup:
       - /share/applications/google-maps-geo-handler.desktop
       - /share/applications/openstreetmap-geo-handler.desktop
@@ -255,16 +268,17 @@ modules:
       - /share/applications/wheelmap-geo-handler.desktop
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kguiaddons-6.7.0.tar.xz
-        sha256: ac437ca6baf50b0178bc8bf0b4dd1e6e70e0e4ef1ac770259738a1c42d035bcc
+        url: https://download.kde.org/stable/frameworks/6.25/kguiaddons-6.25.0.tar.xz
+        sha256: 38850963cb91978d08e781d81b147c7b66f78f4204ad820631e42ab1ef5ef76b
   - name: ki18n
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/ki18n-6.7.0.tar.xz
-        sha256: 555b5bc19546c3a791c69724e238c5d1710a9575cf8740012f8fc546f354122b
+        url: https://download.kde.org/stable/frameworks/6.25/ki18n-6.25.0.tar.xz
+        sha256: 7fbac8bc88f5cb1af00f6a667381c4bcebba6f417dc6a3c7eef8bded6c9161de
       - type: patch
         paths:
           - patches/ki18n/0001-ki18n-fix-loading-catalogs-with-patched-gettext.patch
@@ -272,62 +286,68 @@ modules:
   - name: kitemmodels
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kitemmodels-6.7.0.tar.xz
-        sha256: 0aa0205323baf2d519ebb8f96ce7ed5524a8164a7440d905f977418bfbe6d349
+        url: https://download.kde.org/stable/frameworks/6.25/kitemmodels-6.25.0.tar.xz
+        sha256: ab78119a00b84eac65ffc986df30fbf9b1b8d00635e8fc626372e84580d158ca
   - name: kitemviews
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
-      - -DBUILD_DESIGNERPLUGIN=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kitemviews-6.7.0.tar.xz
-        sha256: 5e635162993c9f1e15f3a1109ca3227d0d2ce57cf7070615651b65cf790db049
+        url: https://download.kde.org/stable/frameworks/6.25/kitemviews-6.25.0.tar.xz
+        sha256: b57f38d6fd184a4b260d0b35d76f6c0fb96bdd80475e3ca7d4151023730e5d3d
   - name: kimageformats
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
       - -DKIMAGEFORMATS_JXL=OFF
       - -DCMAKE_DISABLE_FIND_PACKAGE_OpenEXR=TRUE
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kimageformats-6.7.0.tar.xz
-        sha256: 722850648ac167e4c0ee631571fde49e9fd15d004a127dd804a14f9f579b731f
+        url: https://download.kde.org/stable/frameworks/6.25/kimageformats-6.25.0.tar.xz
+        sha256: dfa0e9b16a288a8f94233afcbaffc87c1c5ddc037aca643943aab5a67685f26b
   - name: plasma-wayland-protocols
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
     sources:
       - type: archive
-        url: https://github.com/KDE/plasma-wayland-protocols/archive/refs/tags/v1.13.0.tar.gz
-        sha256: b4441a673cfb5dcdef921a2793b2dc6de6c4bed00ac005814376fc16caf1a016
+        url: https://invent.kde.org/libraries/plasma-wayland-protocols/-/archive/v1.21.0/plasma-wayland-protocols-v1.21.0.tar.gz
+        sha256: 2e6cea3529c0965c0147aee30cdd7e5725957ca441043579288803246a3a5758
   - name: kwindowsystem
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kwindowsystem-6.7.0.tar.xz
-        sha256: 62c0f0b4a9507939d84aeeda55bbd4300b88c04e37953e5189b139003310a8f4
+        url: https://download.kde.org/stable/frameworks/6.25/kwindowsystem-6.25.0.tar.xz
+        sha256: b51448a7669efa18190ab7fa8d6f5e0f77d8f9879cf457dadb4629b245a02434
   - name: kcolorscheme
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kcolorscheme-6.7.0.tar.xz
-        sha256: 1b4c6e84f1dd96b2ee62be755f60da60d61ba80d6709eeb3186d8882e72e2130
+        url: https://download.kde.org/stable/frameworks/6.25/kcolorscheme-6.25.0.tar.xz
+        sha256: 95a8a37817765f910c59b269a9958557505b99ff698fd6d220bcb166d5e302f5
   - name: kcrash
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
     sources:
       - type: archive
-        url: https://download.kde.org/stable/frameworks/6.7/kcrash-6.7.0.tar.xz
-        sha256: 1dc2c65d8ef62ef98457f8ab423b7686de3e713766c06e64d6322aa9db26eea4
+        url: https://download.kde.org/stable/frameworks/6.25/kcrash-6.25.0.tar.xz
+        sha256: b1b952c500787e760c0fca3ce20c6ed8cf488ed106e0e72bc604509df84d8fd7
   - name: pyqt
     buildsystem: simple
     build-commands:
@@ -337,8 +357,8 @@ modules:
       - /bin
     sources:
       - type: archive
-        url: https://files.pythonhosted.org/packages/ce/bf/ff284a136b39cb1873c18e4fca4a40a8847c84a1910c5fb38c6a77868968/pyqt6-6.8.1.tar.gz
-        sha256: 91d937d6166274fafd70f4dee11a8da6dbfdb0da53de05f5d62361ddf775e256
+        url: https://files.pythonhosted.org/packages/61/5f/39d2cf3eabc36006a5c87df6e1ed34928025b4a1768d752859bf404ec341/pyqt6-6.12.1.tar.gz
+        sha256: 17bb18b3ae953ab54b23026291ecea2579b028597b56c281a752c8ed66dd1a58
     modules:
       - name: sip
         buildsystem: simple
@@ -349,8 +369,8 @@ modules:
           - /bin
         sources:
           - type: file
-            url: https://files.pythonhosted.org/packages/04/85/317e2d2a3e926e928c85ea935bc5991ae09181ebdc724b4144546656fbce/sip-6.10.0-1-py3-none-any.whl
-            sha256: 3bd6e5ab6e5bc8e5531bbf4ff299781bc2ee5c39da876072e0465efdad215896
+            url: https://files.pythonhosted.org/packages/01/df/449e77be3d2fca4bd12a8ec3453bdfe6871e7cc63e118762c837cc501ea0/sip-6.17.4-py3-none-any.whl
+            sha256: 10abada6fa19d540e391e89c0368945882fb7b4d0d963bbf09ac22c11dae1357
         modules:
           - name: python
             config-opts:
@@ -460,8 +480,8 @@ modules:
           - /bin
         sources:
           - type: file
-            url: https://files.pythonhosted.org/packages/a7/c8/027cb80c99de9bb64aafcf3f5d67c128523e0af08edf18987ea8eb5c4be9/PyQt_builder-1.18.1-py3-none-any.whl
-            sha256: 59ba2b1df2692986f3b3d3ba7395a6476c54cab0cc0ece18030ffba574657afc
+            url: https://files.pythonhosted.org/packages/8f/7a/8db0e5590c47f79806f3c14cb653bd551fab9088b816eb72ee97a8ab239f/pyqt_builder-1.22.0-py3-none-any.whl
+            sha256: 6262feb2898311555bc742c59f5c29647daa80abd4d669061dc6eb4d3f551903
       - name: pyqt-sip
         buildsystem: simple
         build-commands:
@@ -469,8 +489,8 @@ modules:
             --prefix=${FLATPAK_DEST} "PyQt6_sip" --no-build-isolation
         sources:
           - type: file
-            url: https://files.pythonhosted.org/packages/90/18/0405c54acba0c8e276dd6f0601890e6e735198218d031a6646104870fe22/pyqt6_sip-13.10.0.tar.gz
-            sha256: d6daa95a0bd315d9ec523b549e0ce97455f61ded65d5eafecd83ed2aa4ae5350
+            url: https://files.pythonhosted.org/packages/b3/7d/a0793b5d2c3554f2b746c8d48af9eefe8fcb97ed5f6c77f9aa66073eb601/pyqt6_sip-13.13.2.tar.gz
+            sha256: a71f0dee08c8a89399bb7c1573de04a54a8c72eeef14cc21385b8a3c11976efa
   - name: fcitx5-qt
     buildsystem: cmake-ninja
     config-opts:
@@ -482,8 +502,8 @@ modules:
       - -DBUILD_ONLY_PLUGIN=ON
     sources:
       - type: archive
-        url: https://github.com/fcitx/fcitx5-qt/archive/refs/tags/5.1.9.tar.gz
-        sha256: 4e691182f20984d11f8ea391a57b2711e362c43fda21236327e386c07f9c8998
+        url: https://github.com/fcitx/fcitx5-qt/archive/refs/tags/5.1.13.tar.gz
+        sha256: 74b2c43ca865ec9ede257bcd3bdadafc20f571900cb2440a4488335e4d4e91cc
   - name: boost
     buildsystem: simple
     build-commands:
@@ -492,8 +512,8 @@ modules:
         linkflags="$LDFLAGS" -j $FLATPAK_BUILDER_N_JOBS install
     sources:
       - type: archive
-        url: https://archives.boost.io/release/1.88.0/source/boost_1_88_0.tar.gz
-        sha256: 3621533e820dcab1e8012afd583c0c73cf0f77694952b81352bf38c1488f9cb4
+        url: https://archives.boost.io/release/1.90.0/source/boost_1_90_0.tar.bz2
+        sha256: 49551aff3b22cbc5c5a9ed3dbc92f0e23ea50a0f7325b0d198b705e8ee3fc305
   - name: eigen
     buildsystem: cmake-ninja
     builddir: true
@@ -504,8 +524,8 @@ modules:
       - '*'
     sources:
       - type: archive
-        url: https://gitlab.com/libeigen/eigen/-/archive/3.4.0/eigen-3.4.0.tar.gz
-        sha256: 8586084f71f9bde545ee7fa6d00288b264a2b7ac3607b974e54d13e7162c1c72
+        url: https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz
+        sha256: e9c326dc8c05cd1e044c71f30f1b2e34a6161a3b6ecf445d56b53ff1669e3dec
   - name: exiv2
     buildsystem: cmake-ninja
     config-opts:
@@ -514,40 +534,34 @@ modules:
       - -DEXIV2_BUILD_SAMPLES=OFF
       - -DEXIV2_ENABLE_NLS=OFF
       - -DEXIV2_BUILD_EXIV2_COMMAND=OFF
+      - -DCMAKE_CXX_FLAGS=-Wno-deprecated
+      - -DEXIV2_ENABLE_INIH=OFF
+      - -DEXIV2_BUILD_UNIT_TESTS=OFF
+      - -DEXIV2_BUILD_FUZZ_TESTS=OFF
     cleanup:
       - /bin
     sources:
       - type: archive
-        url: https://github.com/Exiv2/exiv2/archive/refs/tags/v0.28.7.tar.gz
-        sha256: 5e292b02614dbc0cee40fe1116db2f42f63ef6b2ba430c77b614e17b8d61a638
-    modules:
-      - name: inih
-        buildsystem: meson
-        sources:
-          - type: archive
-            url: https://github.com/benhoyt/inih/archive/refs/tags/r62.tar.gz
-            sha256: 9c15fa751bb8093d042dae1b9f125eb45198c32c6704cd5481ccde460d4f8151
+        url: https://github.com/Exiv2/exiv2/archive/refs/tags/v0.28.8.tar.gz
+        sha256: ea51b0609f58a9afa063b60daa1539948b62247721e154f4fff0ad3aec9f9756
   - shared-modules/glu/glu-9.json
   - shared-modules/glew/glew.json
   - name: imath
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
-      - -DBUILD_TESTING=OFF
-      - -DPYTHON=OFF
-      - -DCMAKE_POSITION_INDEPENDENT_CODE=O
     sources:
       - type: archive
-        url: https://github.com/AcademySoftwareFoundation/Imath/archive/refs/tags/v3.1.9.tar.gz
-        sha256: f1d8aacd46afed958babfced3190d2d3c8209b66da451f556abd6da94c165cf3
+        url: https://github.com/AcademySoftwareFoundation/Imath/releases/download/v3.2.2/Imath-3.2.2.tar.gz
+        sha256: 0f5a783b424f374e6f27ec8b0c73130e89b08814ac8fa2e84fd7fe0b05862c53
   - name: pystring
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     sources:
       - type: archive
-        url: https://github.com/imageworks/pystring/archive/refs/tags/v1.1.4.tar.gz
-        sha256: 49da0fe2a049340d3c45cce530df63a2278af936003642330287b68cefd788fb
+        url: https://github.com/imageworks/pystring/archive/refs/tags/v1.2.0.tar.gz
+        sha256: 020a603a757ba1e429f4b1ea6feb3afbe0fb34bcafa355032e1f1b8a0019d198
       - type: file
         path: patches/pystring/CMakeLists.txt
   - name: yaml-cpp
@@ -562,42 +576,44 @@ modules:
       - -DYAML_CPP_BUILD_CONTRIB=OFF
     sources:
       - type: archive
-        url: https://github.com/jbeder/yaml-cpp/archive/a83cd31548b19d50f3f983b069dceb4f4d50756d.tar.gz
-        sha256: f2fe272e4675e57b040f4ffb4ca83a413b00ebeb45af50f4b0fb92e0d22b45b5
+        url: https://github.com/jbeder/yaml-cpp/archive/fce6a3c2ead8ac4146e7f6345f8e34b63f989311.tar.gz
+        sha256: 614acd5a1d9611c3e0e4222b6a6b53d67385eccf8038eabd3011cb1b46da0dee
   - name: minizip-ng
     buildsystem: cmake-ninja
     builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_SHARED_LIBS=ON
+      - -DMZ_PPMD=OFF
     cleanup:
       - /bin
     sources:
       - type: archive
-        url: https://github.com/zlib-ng/minizip-ng/archive/refs/tags/4.0.10.tar.gz
-        sha256: c362e35ee973fa7be58cc5e38a4a6c23cc8f7e652555daf4f115a9eb2d3a6be7
+        url: https://github.com/zlib-ng/minizip-ng/archive/refs/tags/4.2.2.tar.gz
+        sha256: 71af7b9799856d8b03619df3949e9c1be9703f8de0795af71399ba283cb27aac
   - name: openexr
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DNAMESPACE_VERSIONING=OFF
+      - -DOPENEXR_FORCE_INTERNAL_DEFLATE=ON
     cleanup:
       - /bin
     sources:
       - type: archive
-        url: https://github.com/AcademySoftwareFoundation/openexr/archive/refs/tags/v3.1.11.tar.gz
-        sha256: 06b4a20d0791b5ec0f804c855d320a0615ce8445124f293616a086e093f1f1e1
+        url: https://github.com/AcademySoftwareFoundation/openexr/releases/download/v3.4.10/openexr-3.4.10.tar.gz
+        sha256: 2e054a8f5030c25d1585cbfa537feaaf86d69388b75c00d96c3a91f676e88cbe
   - name: opencolorio
     buildsystem: cmake-ninja
     builddir: true
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
-      - -DOCIO_BUILD_NUKE=OFF
-      - -DOCIO_BUILD_DOCS=OFF
-      - -DOCIO_BUILD_TESTS=OFF
-      - -DOCIO_BUILD_GPU_TESTS=OFF
-      - -DOCIO_BUILD_PYTHON=OFF
-      - -DOCIO_INSTALL_EXT_PACKAGES=NONE
+      - -DOCIO_BUILD_NUKE:BOOL=OFF
+      - -DOCIO_BUILD_DOCS:BOOL=OFF
+      - -DOCIO_BUILD_TESTS:BOOL=OFF
+      - -DOCIO_BUILD_GPU_TESTS:BOOL=OFF
+      - -DOCIO_BUILD_PYTHON:BOOL=OFF
+      - -DOCIO_INSTALL_EXT_PACKAGES=MISSING
       - -DOCIO_BUILD_APPS=OFF
     cleanup:
       - /bin
@@ -622,6 +638,7 @@ modules:
   - name: libkdcraw
     buildsystem: cmake-ninja
     config-opts:
+      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
       - -DBUILD_TESTING=OFF
       - -DBUILD_SHARED_LIBS=OFF
       - -DQT_MAJOR_VERSION=6
@@ -636,16 +653,17 @@ modules:
       - /bin
     sources:
       - type: archive
-        url: https://github.com/ampl/gsl/archive/8eac3b0b5cffb90004a729f0675011e718f41379.zip
-        sha256: 124bf79bfd2c3cb07df02a2b0e80e13d29a94cab8acae1c2c1e086474381a6c2
+        url: https://github.com/ampl/gsl/archive/fb0cfbc82b5e9e4d22444efce9241924f4aefb83.zip
+        sha256: 516d8b529c6ba89d6937b32161d11d66a34b84dbf8cafdb628425731c1a5048e
   - name: quazip
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DQUAZIP_BZIP2=OFF
     sources:
       - type: archive
-        url: https://github.com/stachenov/quazip/archive/refs/tags/v1.4.tar.gz
-        sha256: 79633fd3a18e2d11a7d5c40c4c79c1786ba0c74b59ad752e8429746fe1781dd6
+        url: https://github.com/stachenov/quazip/archive/refs/tags/v1.5.tar.gz
+        sha256: 405b72b6e76c8987ff41a762523b8f64876ba406d8a831d268ee0b63f1369582
   - name: kseexpr
     buildsystem: cmake-ninja
     config-opts:
@@ -676,10 +694,11 @@ modules:
         config-opts:
           - -DCMAKE_BUILD_TYPE=RelWithDebInfo
           - -DCMAKE_POLICY_VERSION_MINIMUM=3.5
+          - -DDISABLE_WERROR=ON
         sources:
           - type: archive
-            url: https://s3.amazonaws.com/json-c_releases/releases/json-c-0.18.tar.gz
-            sha256: 876ab046479166b869afc6896d288183bbc0e5843f141200c677b3e8dfb11724
+            url: https://github.com/json-c/json-c/archive/refs/tags/json-c-0.18-20240915.zip
+            sha256: eb023faa92d2f2f8f7f28e1a4db0322a47363a89d9fed376b997781e1bc7ecce
       - shared-modules/intltool/intltool-0.51.json
   - name: xsimd
     buildsystem: cmake-ninja
@@ -687,15 +706,15 @@ modules:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     sources:
       - type: archive
-        url: https://github.com/xtensor-stack/xsimd/archive/refs/tags/13.1.0.tar.gz
-        sha256: 88c9dc6da677feadb40fe09f467659ba0a98e9987f7491d51919ee13d897efa4
+        url: https://github.com/xtensor-stack/xsimd/archive/refs/tags/14.1.0.tar.gz
+        sha256: 8da77b66214e73565f6111ba494322c853552b7b40cff69779b42e2100eed16f
   - name: libunibreak
     cleanup:
       - /bin
     sources:
       - type: archive
-        url: https://github.com/adah1972/libunibreak/releases/download/libunibreak_5_1/libunibreak-5.1.tar.gz
-        sha256: dd1a92d4c5646aa0e457ff41d89812ec5243863be6c20bbcb5ee380f3dd78377
+        url: https://github.com/adah1972/libunibreak/releases/download/libunibreak_7_0/libunibreak-7.0.tar.gz
+        sha256: 8c9a6e121736cd0d5c890ae3ae96f3f4010a19aa040f1dbded833a62a87717d3
   - name: zug
     buildsystem: cmake-ninja
     config-opts:
@@ -704,16 +723,8 @@ modules:
       - -Dzug_BUILD_EXAMPLES=OFF
     sources:
       - type: archive
-        url: https://github.com/arximboldi/zug/archive/refs/tags/v0.1.0.tar.gz
-        sha256: 7d9d57a55399784392ba8fa67fcf246b9f5aec8f002c69e1fe4b5f66657214b8
-  - name: hiredis
-    buildsystem: cmake-ninja
-    config-opts:
-      - -DCMAKE_BUILD_TYPE=RelWithDebInfo
-    sources:
-      - type: archive
-        url: https://github.com/redis/hiredis/archive/refs/tags/v1.3.0.tar.gz
-        sha256: 25cee4500f359cf5cad3b51ed62059aadfc0939b05150c1f19c7e2829123631c
+        url: https://github.com/arximboldi/zug/archive/refs/tags/v0.1.2.tar.gz
+        sha256: 75ff666a4ce1615b3ca26abbb17b10f5cb5cf5f86c9c293ec430c34750d3ea27
   - name: catch2
     buildsystem: cmake-ninja
     builddir: true
@@ -721,8 +732,8 @@ modules:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
     sources:
       - type: archive
-        url: https://github.com/catchorg/Catch2/archive/refs/tags/v3.4.0.tar.gz
-        sha256: 122928b814b75717316c71af69bd2b43387643ba076a6ec16e7882bfb2dfacbb
+        url: https://github.com/catchorg/Catch2/archive/refs/tags/v3.16.1.tar.gz
+        sha256: d16bd1b8b2364918bd472cb216394acb93bde6784890df0d91bccfb3f28d777d
   - name: immer
     buildsystem: cmake-ninja
     config-opts:
@@ -731,8 +742,8 @@ modules:
       - -Dzug_BUILD_EXAMPLES=OFF
     sources:
       - type: archive
-        url: https://github.com/arximboldi/immer/archive/refs/tags/v0.8.1.tar.gz
-        sha256: de8411c84830864604bb685dc8f2e3c0dbdc40b95b2f6726092f7dcc85e75209
+        url: https://github.com/arximboldi/immer/archive/refs/tags/v0.9.1.tar.gz
+        sha256: b18b92ba60ec3186dc36ef671d3c2ae542cbb63eb6dc0e258476c6111a67c971
   - name: lager
     buildsystem: cmake-ninja
     config-opts:
@@ -745,32 +756,40 @@ modules:
       - type: git
         url: https://github.com/dimula73/lager.git
         commit: 0b6ab3e0e880bc36be5da4984d768fde03b7cf19
-      - type: patch
-        paths:
-          - patches/lager/0001-Correctly-use-global-namespace-to-resolve-lager-deta.patch
-          - patches/lager/0002-Fix-attempt-to-use-final-specifier-with-a-non-virtua.patch
   - name: mlt
     buildsystem: cmake-ninja
     config-opts:
       - -DCMAKE_BUILD_TYPE=RelWithDebInfo
+      - -DMOD_SDL2=ON
+      - -DMOD_VORBIS=ON
+      - -DMOD_NORMALIZE=OFF
+      - -DMOD_RUBBERBAND=OFF
+      - -DMOD_RTAUDIO=OFF
+      - -DMOD_DECKLINK=OFF
+      - -DMOD_FREI0R=OFF
+      - -DMOD_GDK=OFF
+      - -DMOD_JACKRACK=OFF
+      - -DUSE_LV2=OFF
+      - -DUSE_VST2=OFF
+      - -DMOD_KDENLIVE=OFF
+      - -DMOD_MOVIT=OFF
+      - -DMOD_OLDFILM=OFF
       - -DMOD_OPENCV=OFF
+      - -DMOD_OPENFX=OFF
+      - -DMOD_PLUS=ON
+      - -DMOD_PLUSGPL=OFF
+      - -DMOD_QT=OFF
+      - -DMOD_QT6=OFF
+      - -DMOD_RESAMPLE=OFF
+      - -DMOD_SOX=OFF
+      - -DMOD_SPATIALAUDIO=OFF
+      - -DMOD_VIDSTAB=OFF
+      - -DMOD_XINE=OFF
+      - -DMOD_XML=OFF
     sources:
       - type: archive
-        url: https://github.com/mltframework/mlt/releases/download/v7.28.0/mlt-7.28.0.tar.gz
-        sha256: bc425bf9602213f5f4855b78cfbbcd43eeb78097c508588bde44415963955aa1
-      - type: patch
-        paths:
-          - patches/mlt/0002-MLT-check-pointers-before-dereferencing.patch
-  - name: raqm
-    buildsystem: meson
-    sources:
-      - type: archive
-        url: https://github.com/HOST-Oman/libraqm/releases/download/v0.10.1/raqm-0.10.1.tar.xz
-        sha256: 4d76a358358d67c5945684f2f10b3b08fb80e924371bf3ebf8b15cd2e321d05d
-      - type: patch
-        paths:
-          - patches/raqm/0001-Add-arbitrary-run-break-function.patch
-          - patches/raqm/0002-Fix-Unicode-codepoint-conversion-from-UTF-16.patch
+        url: https://github.com/mltframework/mlt/releases/download/v7.38.0/mlt-7.38.0.tar.gz
+        sha256: b8f0a23c89e9250edc5038d745537c382367bf2ad3dad5d5c7cd13b0fe1c4144
   - name: libvpl
     buildsystem: cmake-ninja
     config-opts:
@@ -778,8 +797,8 @@ modules:
     sources:
       - type: git
         url: https://github.com/intel/libvpl.git
-        tag: v2.14.0
-        commit: 025d43d086a3e663184cb49febe86152bf05409f
+        tag: v2.16.0
+        commit: 778a66d6c6537f08eabb91955dbbf1bce3812894
   - name: poppler
     buildsystem: cmake-ninja
     config-opts:
@@ -797,8 +816,8 @@ modules:
       - -DENABLE_LIBCURL=OFF
     sources:
       - type: archive
-        url: https://poppler.freedesktop.org/poppler-25.10.0.tar.xz
-        sha256: 6b5e9bb64dabb15787a14db1675291c7afaf9387438cc93a4fb7f6aec4ee6fe0
+        url: https://poppler.freedesktop.org/poppler-26.04.0.tar.xz
+        sha256: b0955163114af96bc0106f68cb24daf973a629462453d8b82775f81b0d4e0693
   - name: fftw
     config-opts:
       - --enable-shared
@@ -861,8 +880,8 @@ modules:
       - /share/icons/hicolor/1024x1024
     sources:
       - type: archive
-        url: https://download.kde.org/stable/krita/6.0.2.1/krita-6.0.2.1.tar.gz
-        sha256: 67533cb115dec2a5987b5afa7dd4cf8e0444b907cd99349cf1d0fb64456e40f8
+        url: https://download.kde.org/stable/krita/6.0.5/krita-6.0.5.1.tar.gz
+        sha256: 2540a45b94f0f1260a6b2e8c18b3aaa09aa053be544334edb1dbb877c22786ab
         x-checker-data:
           type: anitya
           project-id: 10918
